@@ -1,5 +1,8 @@
 <?php
-
+// Debug temporary directory
+// echo "Current temp dir: " . sys_get_temp_dir() . "<br>";
+// echo "Is writable: " . (is_writable(sys_get_temp_dir()) ? 'Yes' : 'No') . "<br>";
+// echo "Temp dir exists: " . (is_dir(sys_get_temp_dir()) ? 'Yes' : 'No') . "<br>";
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

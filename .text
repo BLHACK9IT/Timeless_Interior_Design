@@ -1,0 +1,1035 @@
+Step 1 
+-Theme structured across and my two colours a orange and this linear colours from-gray-900 via-gray-800 to-gray-900
+-The Auth is for Admin and User using Role based authentication via middleware, for different routing for user and admin, user to home page, admin to dashboard
+-The Auth flow is as thus Login-Register-Forgot_Password-Reset_Password after confirming linkvia email that smtp and all this you will give a futuristic styling for so shall we this is for Auth the the next plan will be shopping and Product so shall we , start with the folder structure outlining user and admin seperate so let begin 
+
+timeless-home-design/
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Auth/                      # Auth controllers (login, register, password)
+│   │   │   ├── Admin/                     # Admin dashboard & management controllers
+│   │   │   └── User/                      # Regular user controllers (homepage, profile)
+│   │   │
+│   │   ├── Middleware/
+│   │   │   ├── AdminMiddleware.php        # Restrict routes to admin role
+│   │   │   └── UserMiddleware.php         # Restrict routes to normal user role
+│   │   └── Kernel.php                     # Register middlewares here
+│   │
+│   ├── Models/
+│   │   └── User.php                       # User model, with 'role' column
+│   │
+│   └── Providers/
+│       └── AuthServiceProvider.php        # We’ll modify for role gates (optional)
+│
+├── database/
+│   ├── migrations/
+│   │   ├── 2014_10_12_000000_create_users_table.php   # Add 'role' column
+│   │   ├── ... (password_resets, etc.)
+│   │
+│   └── seeders/
+│       └── AdminUserSeeder.php            # To create initial admin
+│
+├── resources/
+│   ├── views/
+│   │   ├── auth/                          # Login, Register, Forgot, Reset
+│   │   │   ├── login.blade.php
+│   │   │   ├── register.blade.php
+│   │   │   ├── forgot-password.blade.php
+│   │   │   └── reset-password.blade.php
+│   │   │
+│   │   ├── layouts/
+│   │   │   ├── app.blade.php              # Default app layout (gradient bg)
+│   │   │   └── admin.blade.php            # Dashboard layout for admin
+│   │   │
+│   │   ├── admin/
+│   │   │   └── dashboard.blade.php
+│   │   │
+│   │   ├── user/
+│   │   │   └── home.blade.php
+│   │   │
+│   │   └── components/                    # Reusable buttons, forms, etc.
+│   │       ├── input.blade.php
+│   │       ├── button.blade.php
+│   │       └── card.blade.php
+│   │
+│   └── css/                               # Tailwind entry styles
+│       └── app.css
+│
+├── routes/
+│   ├── web.php                            # Public + auth routes
+│
+└── .env                                   # Will hold SMTP credentials later
+admin email and password
+'email' => 'admin@thd.com',
+    'password' => Hash::make('yourStrongPassword'),
+
+    use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+
+User::create([
+    'name' => 'Admin Name',
+    'email' => 'admin@example.com', // replace with your admin email
+    'password' => Hash::make('securepassword'), // replace with a strong password
+    'role' => 'admin',
+]);
+
+
+Step 2
+resources/views/
+├── user/
+│   ├── home.blade.php
+│   └── shop/
+│       ├── index.blade.php    # Shop listing page
+│       └── show.blade.php     # Product detail page
+└── admin/
+    ├── dashboard.blade.php
+    ├── categories/
+    │   ├── index.blade.php
+    │   ├── create.blade.php
+    │   └── edit.blade.php
+    └── products/
+        ├── index.blade.php
+        ├── create.blade.php
+        └── edit.blade.php
+
+        php artisan tinker to fill pruduct dashboard
+        // Create Categories
+$categories = [
+    ['name' => 'Living Room', 'description' => 'Beautiful furniture and decor for your living room', 'slug' => 'living-room'],
+    ['name' => 'Bedroom', 'description' => 'Comfortable and stylish bedroom furniture', 'slug' => 'bedroom'],
+    ['name' => 'Dining Room', 'description' => 'Elegant dining sets and furniture', 'slug' => 'dining-room'],
+    ['name' => 'Office', 'description' => 'Professional and home office furniture', 'slug' => 'office'],
+    ['name' => 'Outdoor', 'description' => 'Durable and stylish outdoor furniture', 'slug' => 'outdoor']
+];
+
+foreach ($categories as $categoryData) {
+    App\Models\Category::create($categoryData);
+}
+echo "Categories created successfully!\n";
+
+// Create Products
+$products = [
+    // Living Room Products
+    [
+        'name' => 'Modern Luxury Sofa',
+        'slug' => 'modern-luxury-sofa',
+        'description' => 'Experience ultimate comfort with our modern luxury sofa. Featuring premium fabric, high-density foam, and sturdy wooden frame. Perfect for your living room.',
+        'short_description' => 'Premium comfort sofa with modern design',
+        'price' => 1299.99,
+        'sale_price' => 1099.99,
+        'stock_quantity' => 15,
+        'in_stock' => true,
+        'is_featured' => true,
+        'is_active' => true,
+        'category_id' => 1
+    ],
+    [
+        'name' => 'Glass Coffee Table',
+        'slug' => 'glass-coffee-table', 
+        'description' => 'Elegant glass coffee table with tempered glass top and stainless steel legs. Adds a touch of modern sophistication to any living space.',
+        'short_description' => 'Elegant tempered glass table with steel frame',
+        'price' => 299.99,
+        'sale_price' => null,
+        'stock_quantity' => 8,
+        'in_stock' => true,
+        'is_featured' => false,
+        'is_active' => true,
+        'category_id' => 1
+    ],
+
+    // Bedroom Products
+    [
+        'name' => 'King Size Bed Frame',
+        'slug' => 'king-size-bed-frame',
+        'description' => 'Solid wood king size bed frame with elegant headboard. Provides excellent support and modern aesthetics for your bedroom.',
+        'short_description' => 'Solid wood king bed with elegant headboard',
+        'price' => 899.99,
+        'sale_price' => 799.99,
+        'stock_quantity' => 10,
+        'in_stock' => true,
+        'is_featured' => true,
+        'is_active' => true,
+        'category_id' => 2
+    ],
+    [
+        'name' => 'Dresser with Mirror',
+        'slug' => 'dresser-with-mirror',
+        'description' => 'Spacious 6-drawer dresser with attached mirror. Ample storage space with modern design.',
+        'short_description' => '6-drawer dresser with full-length mirror',
+        'price' => 449.99,
+        'sale_price' => null,
+        'stock_quantity' => 12,
+        'in_stock' => true,
+        'is_featured' => false,
+        'is_active' => true,
+        'category_id' => 2
+    ],
+
+    // Dining Room Products
+    [
+        'name' => 'Dining Table Set',
+        'slug' => 'dining-table-set',
+        'description' => 'Complete dining set including table and 6 chairs. Made from solid oak with comfortable upholstered seats.',
+        'short_description' => '6-piece dining set with solid oak table',
+        'price' => 1299.99,
+        'sale_price' => 1099.99,
+        'stock_quantity' => 6,
+        'in_stock' => true,
+        'is_featured' => true,
+        'is_active' => true,
+        'category_id' => 3
+    ],
+
+    // Office Products
+    [
+        'name' => 'Executive Desk',
+        'slug' => 'executive-desk',
+        'description' => 'Spacious executive desk with multiple drawers and cable management. Perfect for home or office use.',
+        'short_description' => 'Spacious desk with storage and cable management',
+        'price' => 599.99,
+        'sale_price' => null,
+        'stock_quantity' => 7,
+        'in_stock' => true,
+        'is_featured' => true,
+        'is_active' => true,
+        'category_id' => 4
+    ],
+
+    // Outdoor Products
+    [
+        'name' => 'Patio Dining Set',
+        'slug' => 'patio-dining-set',
+        'description' => 'Weather-resistant patio dining set with table and 4 chairs. Perfect for outdoor entertainment.',
+        'short_description' => 'Weather-resistant outdoor dining set',
+        'price' => 799.99,
+        'sale_price' => 699.99,
+        'stock_quantity' => 4,
+        'in_stock' => true,
+        'is_featured' => true,
+        'is_active' => true,
+        'category_id' => 5
+    ]
+];
+
+foreach ($products as $productData) {
+    App\Models\Product::create($productData);
+}
+echo "Products created successfully!\n";
+echo "You now have " . App\Models\Category::count() . " categories and " . App\Models\Product::count() . " products.\n";
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - Timeless Home Design</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <x-navbar />
+
+    <!-- Breadcrumb -->
+     <div class=" bg-gray-900 py-2 pt-[100px] overflow-hidden">
+    <div class="absolute w-80 h-20 bg-orange-500/20 rounded-full blur-3xl top-10 left-10 floating-element"></div>
+    <div class="absolute w-96 h-20 bg-purple-500/10 rounded-full blur-3xl bottom-10 right-10 floating-element" style="animation-delay: 2s;"></div>
+    <div class="absolute w-64 h-20 bg-amber-500/15 rounded-full blur-3xl top-1/2 left-1/3 floating-element" style="animation-delay: 4s;"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">My WishList</h1>
+            <p class="text-orange-100 text-lg">Discover timeless pieces for your home</p>
+        </div>
+    </div>
+
+    <!-- Wishlist Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6  lg:px-8 py-12">
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+            <!-- Header -->
+            <div class="border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">My Wishlist</h1>
+                        <p class="text-gray-600 mt-1">Your saved favorite items</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-600">{{ $wishlistItems->count() }} items</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wishlist Items -->
+            @if($wishlistItems->count() > 0)
+                <div class="divide-y divide-gray-200">
+                    @foreach($wishlistItems as $wishlistItem)
+                    @php
+                        $product = $wishlistItem->product;
+                        // Check if product is on sale
+                        $isOnSale = $product->sale_price && $product->sale_price < $product->price;
+                        $discountPercentage = $isOnSale ? round((($product->price - $product->sale_price) / $product->price) * 100) : 0;
+                    @endphp
+                    
+                    <div class="p-6 hover:bg-gray-50 transition-colors duration-200" id="wishlist-item-{{ $wishlistItem->id }}">
+                        <div class="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-6">
+                            <!-- Product Image -->
+                            <div class="flex-shrink-0">
+                                <img src="{{ $product->primaryImage->image_url ?? '/images/placeholder-product.jpg' }}" 
+                                     alt="{{ $product->name }}"
+                                     class="w-24 h-24 md:w-32 md:h-32 object-cover rounded-lg">
+                            </div>
+
+                            <!-- Product Details -->
+                            <div class="flex-1 min-w-0">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                                    {{ $product->name }}
+                                </h3>
+                                <p class="text-gray-600 text-sm mb-3 line-clamp-2">
+                                    {{ $product->short_description ?? Str::limit($product->description, 120) }}
+                                </p>
+                                
+                                <!-- Price -->
+                                <div class="flex items-center space-x-4 mb-3">
+                                    @if($isOnSale)
+                                        <span class="text-xl font-bold text-gray-900">${{ number_format($product->sale_price, 2) }}</span>
+                                        <span class="text-lg text-gray-500 line-through">${{ number_format($product->price, 2) }}</span>
+                                        <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm font-semibold">
+                                            Save {{ $discountPercentage }}%
+                                        </span>
+                                    @else
+                                        <span class="text-xl font-bold text-gray-900">${{ number_format($product->price, 2) }}</span>
+                                    @endif
+                                </div>
+
+                                <!-- Stock Status -->
+                                <div class="flex items-center space-x-4 text-sm">
+                                    <span class="{{ $product->in_stock ? 'text-green-600' : 'text-red-600' }} font-semibold">
+                                        {{ $product->in_stock ? 'In Stock' : 'Out of Stock' }}
+                                    </span>
+                                    @if($product->in_stock)
+                                    <span class="text-gray-500">•</span>
+                                    <span class="text-gray-500">{{ $product->stock_quantity }} units available</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col space-y-3">
+                                <button class="add-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+                                        data-product-id="{{ $product->id }}"
+                                        {{ !$product->in_stock ? 'disabled' : '' }}>
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <span>Add to Cart</span>
+                                </button>
+                                
+                                <div class="flex space-x-2">
+                                    <button class="remove-wishlist-btn flex-1 border border-gray-300 text-gray-700 hover:bg-gray-50 py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
+                                            data-wishlist-id="{{ $wishlistItem->id }}">
+                                        <i class="fas fa-trash"></i>
+                                        <span>Remove</span>
+                                    </button>
+                                    <a href="{{ route('user.shop.show', $product) }}" 
+                                       class="w-12 h-12 border border-gray-300 rounded-lg flex items-center justify-center hover:bg-gray-50 transition-colors">
+                                        <i class="fas fa-eye text-gray-600"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            @else
+                <!-- Empty State -->
+                <div class="text-center py-12">
+                    <div class="w-24 h-24 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-heart text-gray-400 text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Your wishlist is empty</h3>
+                    <p class="text-gray-600 mb-6">Start adding items you love to your wishlist</p>
+                    <a href="{{ route('user.shop.index') }}" 
+                       class="inline-flex items-center space-x-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Start Shopping</span>
+                    </a>
+                </div>
+            @endif
+        </div>
+
+        <!-- Action Buttons -->
+        @if($wishlistItems->count() > 0)
+        <div class="mt-6 flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+            <div class="text-sm text-gray-600">
+                @php
+                    $totalValue = 0;
+                    foreach($wishlistItems as $wishlistItem) {
+                        $product = $wishlistItem->product;
+                        $isOnSale = $product->sale_price && $product->sale_price < $product->price;
+                        $totalValue += $isOnSale ? $product->sale_price : $product->price;
+                    }
+                @endphp
+                <span class="font-semibold">Total Value:</span> 
+                ${{ number_format($totalValue, 2) }}
+            </div>
+            <div class="flex space-x-4">
+                <button class="border border-gray-300 text-gray-700 hover:bg-gray-50 py-2 px-6 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                    <i class="fas fa-share-alt"></i>
+                    <span>Share Wishlist</span>
+                </button>
+                <button class="add-all-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white py-2 px-6 rounded-lg font-semibold transition-colors flex items-center space-x-2">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Add All to Cart</span>
+                </button>
+            </div>
+        </div>
+        @endif
+    </div>
+
+    <x-footer />
+
+    <script>
+        // Remove from wishlist functionality
+        document.querySelectorAll('.remove-wishlist-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const wishlistId = this.dataset.wishlistId;
+                const itemElement = document.getElementById(`wishlist-item-${wishlistId}`);
+
+                // Show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Removing...';
+                this.disabled = true;
+
+                // Make API call to remove from wishlist
+                fetch(`/wishlist/remove/${wishlistId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove item from DOM with fade out
+                        itemElement.style.opacity = '0';
+                        itemElement.style.transform = 'translateX(-20px)';
+                        
+                        setTimeout(() => {
+                            itemElement.remove();
+                            
+                            // Update item count
+                            const remainingItems = document.querySelectorAll('[id^="wishlist-item-"]').length;
+                            const countElement = document.querySelector('.text-gray-600:last-child');
+                            if (countElement) {
+                                countElement.textContent = remainingItems + ' items';
+                            }
+
+                            // Show empty state if no items left
+                            if (remainingItems === 0) {
+                                location.reload(); // Reload to show empty state
+                            }
+
+                            showToast(data.message, 'success');
+                        }, 300);
+                    } else {
+                        throw new Error(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showToast('Error removing item from wishlist', 'error');
+                    
+                    // Reset button
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                });
+            });
+        });
+
+        // Add to cart functionality (you can integrate this with your existing cart system)
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const productId = this.dataset.productId;
+                
+                // Disable button and show loading state
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
+                this.disabled = true;
+
+                // Simulate API call - replace with your actual cart endpoint
+                setTimeout(() => {
+                    // Update cart count in navbar
+                    const cartCount = document.getElementById('cart-count');
+                    if (cartCount) {
+                        let currentCount = parseInt(cartCount.textContent) || 0;
+                        cartCount.textContent = currentCount + 1;
+                    }
+
+                    // Show success message
+                    showToast('Product added to cart!', 'success');
+                    
+                    // Reset button
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 1000);
+            });
+        });
+
+        // Add all to cart functionality
+        document.querySelector('.add-all-to-cart-btn')?.addEventListener('click', function() {
+            const buttons = document.querySelectorAll('.add-to-cart-btn:not([disabled])');
+            let addedCount = 0;
+
+            buttons.forEach(button => {
+                button.click();
+                addedCount++;
+            });
+
+            if (addedCount > 0) {
+                showToast(addedCount + ' items added to cart!', 'success');
+            } else {
+                showToast('No available items to add to cart', 'warning');
+            }
+        });
+
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform transition-transform duration-300`;
+            toast.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'exclamation'}-circle mr-2"></i>${message}`;
+            document.body.appendChild(toast);
+
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
+
+
+the Admin goal 
+Statistics overview (total products, categories, users, etc.)
+
+Recent orders
+
+Product management
+
+Category management
+
+User management
+
+dashboard  
+firstsample 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timeless Home Design | Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Elegant fade-in animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Gradient text effect */
+    .gradient-text {
+      background: linear-gradient(135deg, #f97316 0%, #fdba74 50%, #fed7aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    /* Elegant card hover effects */
+    .service-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    
+    .service-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(249, 115, 22, 0.2);
+      border-color: rgba(249, 115, 22, 0.3);
+    }
+    
+    /* Floating animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    .floating-element {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    /* Gradient background */
+    .gradient-bg {
+      background: linear-gradient(135deg, 
+        rgba(17, 24, 39, 1) 0%,
+        rgba(31, 41, 55, 1) 25%,
+        rgba(55, 65, 81, 1) 50%,
+        rgba(31, 41, 55, 1) 75%,
+        rgba(17, 24, 39, 1) 100%
+      );
+    }
+    
+    /* Glow effect */
+    .glow {
+      box-shadow: 0 0 40px rgba(249, 115, 22, 0.3);
+    }
+  </style>
+</head>
+
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans overflow-x-hidden relative gradient-bg">
+
+  <!-- Floating Navbar -->
+  <x-navbar />
+
+  <!-- Hero Section -->
+  <section id="home" class="relative text-center py-32 px-6 overflow-hidden min-h-screen flex items-center justify-center">
+    <!-- Animated gradient orbs -->
+    <div class="absolute w-80 h-80 bg-orange-500/20 rounded-full blur-3xl top-10 left-10 floating-element"></div>
+    <div class="absolute w-96 h-96 bg-purple-500/10 rounded-full blur-3xl bottom-10 right-10 floating-element" style="animation-delay: 2s;"></div>
+    <div class="absolute w-64 h-64 bg-amber-500/15 rounded-full blur-3xl top-1/2 left-1/3 floating-element" style="animation-delay: 4s;"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto fade-up">
+      <div class="mb-8">
+        <span class="text-orange-400 bg-orange-500/20 px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm border border-orange-500/30">
+          ✨ Premium Interior Design
+        </span>
+      </div>
+      
+      <h1 class="text-6xl md:text-7xl font-extrabold mb-8 leading-tight">
+        <span class="gradient-text">Redefining</span><br>
+        <span class="text-white">Luxury Living</span>
+      </h1>
+      
+      <p class="text-gray-300 text-xl md:text-2xl leading-relaxed mb-12 max-w-3xl mx-auto">
+        Transform your space with timeless elegance crafted by 
+        <span class="text-orange-400 font-semibold">Timeless Home Design</span>. 
+        Where innovation meets sophistication.
+      </p>
+      
+      <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+        <a href="#shop" class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-10 py-4 rounded-full text-lg transition-all transform hover:scale-105 glow shadow-2xl flex items-center gap-3">
+          <i class="fas fa-sparkles"></i>
+          Explore Collections
+        </a>
+        <a href="#services" class="border border-orange-500 text-orange-400 hover:bg-orange-500/10 font-semibold px-10 py-4 rounded-full text-lg transition-all transform hover:scale-105 backdrop-blur-sm">
+          Our Services
+        </a>
+      </div>
+    </div>
+    
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 fade-up" style="animation-delay: 1s;">
+      <div class="flex flex-col items-center text-orange-400/60">
+        <span class="text-sm mb-2">Scroll to explore</span>
+        <i class="fas fa-chevron-down animate-bounce"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-20 px-6 fade-up">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <div class="service-card rounded-2xl p-8">
+        <div class="text-4xl text-orange-400 mb-4">🏆</div>
+        <h3 class="text-2xl font-bold text-white mb-2">500+</h3>
+        <p class="text-gray-400">Projects Completed</p>
+      </div>
+      <div class="service-card rounded-2xl p-8">
+        <div class="text-4xl text-orange-400 mb-4">⭐</div>
+        <h3 class="text-2xl font-bold text-white mb-2">98%</h3>
+        <p class="text-gray-400">Client Satisfaction</p>
+      </div>
+      <div class="service-card rounded-2xl p-8">
+        <div class="text-4xl text-orange-400 mb-4">🎨</div>
+        <h3 class="text-2xl font-bold text-white mb-2">50+</h3>
+        <p class="text-gray-400">Design Awards</p>
+      </div>
+      <div class="service-card rounded-2xl p-8">
+        <div class="text-4xl text-orange-400 mb-4">🌍</div>
+        <h3 class="text-2xl font-bold text-white mb-2">15+</h3>
+        <p class="text-gray-400">Countries Served</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20 px-6 fade-up">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-5xl font-bold mb-6">
+          <span class="gradient-text">Crafting Dreams</span>
+          <span class="text-white"> Into Reality</span>
+        </h2>
+        <p class="text-gray-300 text-xl max-w-3xl mx-auto leading-relaxed">
+          At <span class="text-orange-400 font-semibold">Timeless Home Design</span>, we blend innovation, sustainability, and elegance to create living spaces that reflect your identity. Every design is a story — your story — told through texture, light, and emotion.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-20 px-6 fade-up">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-5xl font-bold mb-6">
+          <span class="text-white">Our</span>
+          <span class="gradient-text"> Expertise</span>
+        </h2>
+        <p class="text-gray-300 text-xl max-w-2xl mx-auto">
+          Discover our comprehensive range of design services tailored to bring your vision to life
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="service-card rounded-2xl p-8 group">
+          <div class="text-5xl mb-6 text-orange-400 group-hover:scale-110 transition-transform duration-300">🏠</div>
+          <h3 class="text-2xl font-bold text-white mb-4">Interior Design</h3>
+          <p class="text-gray-300 leading-relaxed">Sculpting spaces with harmony, luxury, and the touch of modern artistry. From concept to completion, we create environments that inspire.</p>
+        {{--  <div class="mt-6 pt-6 border-t border-gray-700">
+            <span class="text-orange-400 text-sm font-semibold">Learn More →</span>
+          </div>--}}
+        </div>
+
+        <div class="service-card rounded-2xl p-8 group">
+          <div class="text-5xl mb-6 text-orange-400 group-hover:scale-110 transition-transform duration-300">🏛️</div>
+          <h3 class="text-2xl font-bold text-white mb-4">Exterior Design</h3>
+          <p class="text-gray-300 leading-relaxed">Where architectural dreams meet timeless visual perfection. Create stunning first impressions that last a lifetime.</p>
+        {{--  <div class="mt-6 pt-6 border-t border-gray-700">
+            <span class="text-orange-400 text-sm font-semibold">Learn More →</span>
+          </div>--}}
+        </div>
+
+        <div class="service-card rounded-2xl p-8 group">
+          <div class="text-5xl mb-6 text-orange-400 group-hover:scale-110 transition-transform duration-300">🛋️</div>
+          <h3 class="text-2xl font-bold text-white mb-4">Custom Furniture</h3>
+          <p class="text-gray-300 leading-relaxed">Designed with soul — handcrafted pieces that define your signature style. Each piece tells your unique story.</p>
+        {{--  <div class="mt-6 pt-6 border-t border-gray-700">
+            <span class="text-orange-400 text-sm font-semibold">Learn More →</span>
+          </div>--}}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-20 px-6 fade-up">
+    <div class="max-w-4xl mx-auto text-center service-card rounded-3xl p-12 glow">
+      <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Ready to Transform Your Space?</h2>
+      <p class="text-gray-300 text-xl mb-10 max-w-2xl mx-auto">
+        Let's create something extraordinary together. Your dream space is just a conversation away.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-6 justify-center">
+        <button class="bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold px-12 py-4 rounded-full text-lg transition-all transform hover:scale-105 glow">
+          Start Your Project
+        </button>
+        <button class="border border-orange-500 text-orange-400 hover:bg-orange-500/10 font-semibold px-12 py-4 rounded-full text-lg transition-all transform hover:scale-105">
+          Book Consultation
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating WhatsApp Button -->
+ <x-whats-app-button />
+
+  <!-- Footer -->
+  <x-footer />
+
+  <!-- Scroll to top button -->
+  <button id="scrollToTop" class="fixed bottom-20 right-8 bg-orange-500 hover:bg-orange-600 text-white p-3 rounded-full shadow-2xl transition-all transform hover:scale-110 opacity-0 invisible transition-opacity duration-300">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <script>
+    // Scroll animations
+    document.addEventListener('DOMContentLoaded', () => {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+      // Scroll to top button
+      const scrollToTopBtn = document.getElementById('scrollToTop');
+      
+      window.addEventListener('scroll', () => {
+        if (window.pageYOffset > 300) {
+          scrollToTopBtn.classList.remove('opacity-0', 'invisible');
+          scrollToTopBtn.classList.add('opacity-100', 'visible');
+        } else {
+          scrollToTopBtn.classList.remove('opacity-100', 'visible');
+          scrollToTopBtn.classList.add('opacity-0', 'invisible');
+        }
+      });
+
+      scrollToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+
+</body>
+</html>
+
+//create 
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Product - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Admin Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <a href="{{ route('admin.dashboard') }}" class="text-2xl font-bold text-orange-500">
+                        Timeless<span class="text-gray-800">Admin</span>
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700">Welcome, {{ Auth::user()->name }}</span>
+                    <a href="{{ route('user.home') }}" class="text-gray-600 hover:text-orange-500">
+                        <i class="fas fa-external-link-alt"></i> View Site
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Header -->
+        <div class="mb-6">
+            <a href="{{ route('admin.products.index') }}" class="text-orange-500 hover:text-orange-600 mb-4 inline-flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Products
+            </a>
+            <h1 class="text-2xl font-bold text-gray-900">Create New Product</h1>
+            <p class="text-gray-600">Add a new product to your store</p>
+        </div>
+
+        <!-- Create Form -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Left Column -->
+                    <div class="space-y-6">
+                        <!-- Name -->
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Product Name *</label>
+                            <input type="text" name="name" id="name" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                   value="{{ old('name') }}"
+                                   placeholder="e.g., Modern Luxury Sofa">
+                            @error('name')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Category -->
+                        <div>
+                            <label for="category_id" class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                            <select name="category_id" id="category_id" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <option value="">Select a category</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                                        {{ $category->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('category_id')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Prices -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="price" class="block text-sm font-medium text-gray-700 mb-2">Price *</label>
+                                <input type="number" name="price" id="price" step="0.01" min="0" required
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                       value="{{ old('price') }}"
+                                       placeholder="0.00">
+                                @error('price')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div>
+                                <label for="sale_price" class="block text-sm font-medium text-gray-700 mb-2">Sale Price</label>
+                                <input type="number" name="sale_price" id="sale_price" step="0.01" min="0"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                       value="{{ old('sale_price') }}"
+                                       placeholder="0.00">
+                                @error('sale_price')
+                                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Stock -->
+                        <div>
+                            <label for="stock_quantity" class="block text-sm font-medium text-gray-700 mb-2">Stock Quantity *</label>
+                            <input type="number" name="stock_quantity" id="stock_quantity" min="0" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                   value="{{ old('stock_quantity', 0) }}">
+                            @error('stock_quantity')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-6">
+                        <!-- Short Description -->
+                        <div>
+                            <label for="short_description" class="block text-sm font-medium text-gray-700 mb-2">Short Description</label>
+                            <textarea name="short_description" id="short_description" rows="3"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                      placeholder="Brief description...">{{ old('short_description') }}</textarea>
+                            @error('short_description')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Full Description *</label>
+                            <textarea name="description" id="description" rows="5" required
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                                      placeholder="Detailed product description...">{{ old('description') }}</textarea>
+                            @error('description')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Fixed Image Upload -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Product Images</label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                                <input type="file" name="images[]" id="images" multiple 
+                                       class="block w-full text-sm text-gray-500
+                                              file:mr-4 file:py-2 file:px-4
+                                              file:rounded-full file:border-0
+                                              file:text-sm file:font-semibold
+                                              file:bg-orange-50 file:text-orange-700
+                                              hover:file:bg-orange-100"
+                                       accept="image/*">
+                                <p class="text-xs text-gray-500 mt-2">Hold Ctrl/Cmd to select multiple images</p>
+                                <p class="text-xs text-gray-400">PNG, JPG, GIF up to 2MB each</p>
+                            </div>
+                            @error('images')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                            @error('images.*')
+                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Checkboxes -->
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <input type="checkbox" name="is_featured" id="is_featured" value="1"
+                                       class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                                <label for="is_featured" class="ml-2 block text-sm text-gray-700">
+                                    Featured Product
+                                </label>
+                            </div>
+                            <div class="flex items-center">
+                                <input type="checkbox" name="is_active" id="is_active" value="1" checked
+                                       class="h-4 w-4 text-orange-500 focus:ring-orange-500 border-gray-300 rounded">
+                                <label for="is_active" class="ml-2 block text-sm text-gray-700">
+                                    Active Product
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200 mt-6">
+                    <a href="{{ route('admin.products.index') }}" 
+                       class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium">
+                        Create Product
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if(session('success'))
+    <div class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+        <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="fixed bottom-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg">
+        <i class="fas fa-exclamation-circle mr-2"></i>{{ session('error') }}
+    </div>
+    @endif
+
+    <script>
+        // Auto-hide messages after 5 seconds
+        setTimeout(() => {
+            document.querySelectorAll('.fixed').forEach(msg => {
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 300);
+            });
+        }, 5000);
+
+        // File selection logging
+        document.getElementById('images').addEventListener('change', function(e) {
+            console.log('Files selected:', this.files.length);
+            for (let i = 0; i < this.files.length; i++) {
+                console.log('File', i + 1, ':', this.files[i].name, this.files[i].size, 'bytes');
+            }
+        });
+    </script>
+</body>
+</html>
